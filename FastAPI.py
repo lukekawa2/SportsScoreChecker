@@ -6,49 +6,60 @@ from _pydatetime import datetime, timedelta
 from dotenv import load_dotenv
 
 app = FastAPI()
-API_KEY = "123"
 @app.get("/")
 def home():
     return {"Welcome to my Sports Checker App!"}
 
 @app.get("/scores")
-def scores( date:str, league: str = None):
-    params =  {
-            "d": date
-            }
-    response =requests.get(
-        "https://www.thesportsdb.com/api/v1/json/123/eventsday.php",
-        params = params,
-        timeout = 10
-    )
+def scores(
+            date:str,
+            sport: str ="football",
+            league: str = "nfl"
+):
 
-    response.raise_for_status()
-    data = response.json()
+        url = (f"https://site.api.espn.com/apis/site/v2/"
+              f"sports/{sport}/{league}/scoreboard"
+        )
+        response = requests.get(
+            url,
+            timeout = 10
+        )
+        response.raise_for_status()
+        data = response.json()
 
+        games = []
 
+        for event in data.get("events", []):
+            competition = event["competitions"][0]
+            competitors = competition.get("competitors", [])
 
-    games = []
+            home_team = None
+            away_team = None
+            home_score = None
+            away_score = None
 
-    if data.get("events"):
-        for game in data["events"]:
+            for team in competitors:
+                if team["homeAway"] == "home":
+                    home_team = team["team"]["displayName"]
+                    home_score = team["score"]
 
-            print(game.get("strLeague"))
+                if team["homeAway"] == "away":
+                    away_team = team["team"]["displayName"]
+                    away_score = team["score"]
 
-            if league and game.get("strLeague", "").upper()!= league.upper():
-                    continue
-
-            games.append({
-                "home_team": game.get("strHomeTeam"),
-                "away_team": game.get("strAwayTeam"),
-                "home_score": game.get("intHomeScore"),
-                "away_score": game.get("intAwayScore"),
-                "league": game.get("strLeague")
-
-            })
-    return {
-                "date": date,
-                "games": games,
-                "data_source": "TheSportsDB"
+        games.append({
+            "home_team": home_team,
+            "away_team": away_team,
+            "home_score": home_score,
+            "away_score": away_score,
+            "league": league.upper()
+        })
+        return {
+            "date": date,
+            "sport": sport,
+            "league": league,
+            "games": games,
+            "data_source": "ESPN"
             }
 
 
