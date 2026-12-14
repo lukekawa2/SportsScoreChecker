@@ -6,61 +6,84 @@ from _pydatetime import datetime, timedelta
 from dotenv import load_dotenv
 
 app = FastAPI()
+Leagues = [
+    ("football", "nfl"),
+    ("basketball", "nba"),
+    ("baseball", "mlb"),
+    ("hockey", "nhl")
+]
 @app.get("/")
 def home():
     return {"Welcome to my Sports Checker App!"}
 
 @app.get("/scores")
 def scores(
-            date:str,
-            sport: str ="football",
-            league: str = "nfl"
+            date: str,
+            sport: str = None,
+            league: str = None
 ):
 
-        url = (f"https://site.api.espn.com/apis/site/v2/"
-              f"sports/{sport}/{league}/scoreboard"
-        )
-        response = requests.get(
-            url,
-            timeout = 10
-        )
-        response.raise_for_status()
-        data = response.json()
+            games = []
+            if sport and league:
+                leagues_to_search = [(sport, league)]
+            else:
+                leagues_to_search = Leagues
+            for current_sport, current_league in leagues_to_search:
 
-        games = []
+                    url = (
+                        f"https://site.api.espn.com/apis/site/v2/"
+        f"sports/{current_sport}/{current_league}/scoreboard"
+              f"?dates={date}"
+                    )
+                    print(date)
+                    print(url)
+                    response = requests.get(
+                        url,
+                        timeout = 10
+                    )
+                    response.raise_for_status()
+                    data = response.json()
+                    print("League:", current_league)
+                    print("Events:", len(data.get("events", [])))
+                    print("# of events", len(data.get("events",[])))
 
-        for event in data.get("events", []):
-            competition = event["competitions"][0]
-            competitors = competition.get("competitors", [])
+                    for event in data.get("events", []):
+                        competitions = event.get("competitions", [])
+                        if not competitions:
+                            continue
 
-            home_team = None
-            away_team = None
-            home_score = None
-            away_score = None
+                        competition = event["competitions"][0]
+                        competitors = competition.get("competitors", [])
 
-            for team in competitors:
-                if team["homeAway"] == "home":
-                    home_team = team["team"]["displayName"]
-                    home_score = team["score"]
+                        home_team = None
+                        away_team = None
+                        home_score = None
+                        away_score = None
 
-                if team["homeAway"] == "away":
-                    away_team = team["team"]["displayName"]
-                    away_score = team["score"]
+                        for team in competitors:
+                            if team["homeAway"] == "home":
+                                home_team = team["team"]["displayName"]
+                                home_score = team["score"]
 
-        games.append({
-            "home_team": home_team,
-            "away_team": away_team,
-            "home_score": home_score,
-            "away_score": away_score,
-            "league": league.upper()
-        })
-        return {
-            "date": date,
-            "sport": sport,
-            "league": league,
-            "games": games,
-            "data_source": "ESPN"
-            }
+                            if team["homeAway"] == "away":
+                                away_team = team["team"]["displayName"]
+                                away_score = team["score"]
+
+                        print("Adding:", home_team, "vs", away_team, current_league)
+                        games.append({
+                            "home_team": home_team,
+                            "away_team": away_team,
+                            "home_score": home_score,
+                            "away_score": away_score,
+                            "league": current_league.upper()
+                        })
+            return {
+                        "date": date,
+                        "sport": sport,
+                        "league": league,
+                        "games": games,
+                        "data_source": "ESPN"
+                    }
 
 
 
