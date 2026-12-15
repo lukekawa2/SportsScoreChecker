@@ -84,6 +84,57 @@ def scores(
                         "games": games,
                         "data_source": "ESPN"
                     }
+@app.get("/team")
+def team_lookup(
+        team : str = None,
+        league : str = None,
+        sport : str = None,
+):
+    url = (
+        f"https://site.api.espn.com/apis/site/v2/"
+        f"sports/{sport}/{league}/scoreboard"
+    )
+    response = requests.get(url)
+    response.raise_for_status()
+    data = response.json()
+
+    team_search = []
+    for event in data.get("events", []):
+        games = event.get("competitions", [])
+        if not games:
+            continue
+
+        games = event["competitions"][0]
+        teams = games.get("competitors", [])
+
+        home_team = None
+        away_team = None
+        home_score = None
+        away_score = None
+
+        for team_data in teams:
+            if team_data["homeAway"] == "home":
+                home_team = team_data["team"]["displayName"]
+                home_score = team_data.get("score")
+
+            if team_data["homeAway"] == "away":
+                away_team = team_data["team"]["displayName"]
+                away_score = team_data.get("score")
+        if(team.lower() in (home_team).lower() or team.lower() in (away_team).lower()):
+            team_search.append({
+                "league": league.upper(),
+                "home_team": home_team,
+                "away_team": away_team,
+                "home_score": home_score,
+                "away_score": away_score,
+            })
+    return{
+        "search": team,
+        "games" : team_search
+}
+
+
+
 
 
 
