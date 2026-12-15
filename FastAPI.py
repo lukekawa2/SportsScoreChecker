@@ -71,6 +71,7 @@ def scores(
 
                         print("Adding:", home_team, "vs", away_team, current_league)
                         games.append({
+                            "game_id" : event.get("id"),
                             "home_team": home_team,
                             "away_team": away_team,
                             "home_score": home_score,
@@ -132,6 +133,27 @@ def team_lookup(
         "search": team,
         "games" : team_search
 }
+
+@app.get("/boxscore")
+def boxscore(
+        sport: str = None,
+        league: str = None,
+        game_id: str = None
+):
+    url = (f"https://site.api.espn.com/apis/site/v2/"
+           f"sports/{sport}/{league}/summary?event={game_id}"
+           )
+    response = requests.get(url)
+    response.raise_for_status()
+
+    data = response.json()
+
+    game = data.get("boxscore", [])
+    return{
+        "game_id":game_id,
+        league: league.upper(),
+        "boxscore": game
+    }
 
 
 
