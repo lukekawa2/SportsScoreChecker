@@ -4,6 +4,7 @@ import requests
 import json
 from _pydatetime import datetime, timedelta
 from dotenv import load_dotenv
+from boxscoreStats import boxScoreFilter
 
 app = FastAPI()
 Leagues = [
@@ -12,6 +13,27 @@ Leagues = [
     ("baseball", "mlb"),
     ("hockey", "nhl")
 ]
+
+def get_boxscore_filters(league):
+    return boxScoreFilter.get(league)
+
+def filter_team_stats(team_data, league):
+    filters = get_boxscore_filters(league.upper())
+    if not filters:
+        return team_data
+    wanted_stats = filters["team"]
+    filtered_stats = []
+
+    for team in team_data:
+        team["statistics"] = [
+            stat
+            for stat in team["statistics"]
+            if stat["name"] in wanted_stats
+        ]
+        filtered_stats.append(team)
+
+    return filtered_stats
+
 @app.get("/")
 def home():
     return {"Welcome to my Sports Checker App!"}
@@ -149,10 +171,20 @@ def boxscore(
     data = response.json()
 
     game = data.get("boxscore", [])
+    filtered_teams = filter_team_stats(
+        game.get("teams", []),
+        league
+    )
+    print(json.dumps(game, indent=2))
+
+    filters = get_boxscore_filters(league)
+    print(filters)
+
     return{
         "game_id":game_id,
         league: league.upper(),
-        "boxscore": game
+        "teams": filtered_teams,
+        "players": game.get("players", [])
     }
 
 
