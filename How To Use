@@ -1,0 +1,23 @@
+For the best experience while using this program I recommend:
+
+For the /scores route:
+If you search from the URL bar you need to include the date
+For example: http://127.0.0.1:8000/scores?date=20261101
+Notice the format of the data is YYYYMMDD
+It is not required but if you know what sport and league you want to search from you can include those as well
+When including these type them in lower case
+
+For the /team route:
+All three fields are required
+When typing in the team name you don't need to include the city where the team is located
+For the sport and league again use lower case
+
+For the /Boxscore route:
+The best way to use this route would be to first search the date and league of the game you want to see
+This is because you need to use the gameID that is used by ESPN API to search for a specific game
+
+Once you search using the /scores route in the response body of the search you will see the gameID. Copy that ID to your clipboard
+After this go to the /boxscore route
+When you get to the /boxscore route paste the gameID into the gameID field and again lower case for the sport and league
+The box score that you will get is filtered for the teams stats but the player stats are not filtered
+

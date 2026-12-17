@@ -57,17 +57,17 @@ def scores(
         f"sports/{current_sport}/{current_league}/scoreboard"
               f"?dates={date}"
                     )
-                    print(date)
-                    print(url)
+                    #print(date)
+                    #print(url)
                     response = requests.get(
                         url,
                         timeout = 10
                     )
                     response.raise_for_status()
                     data = response.json()
-                    print("League:", current_league)
-                    print("Events:", len(data.get("events", [])))
-                    print("# of events", len(data.get("events",[])))
+                    #print("League:", current_league)
+                    #print("Events:", len(data.get("events", [])))
+                    #print("# of events", len(data.get("events",[])))
 
                     for event in data.get("events", []):
                         competitions = event.get("competitions", [])
@@ -91,7 +91,7 @@ def scores(
                                 away_team = team["team"]["displayName"]
                                 away_score = team["score"]
 
-                        print("Adding:", home_team, "vs", away_team, current_league)
+                        #print("Adding:", home_team, "vs", away_team, current_league)
                         games.append({
                             "game_id" : event.get("id"),
                             "home_team": home_team,
@@ -109,9 +109,9 @@ def scores(
                     }
 @app.get("/team")
 def team_lookup(
-        team : str = None,
-        league : str = None,
-        sport : str = None,
+        team : str,
+        league : str,
+        sport : str,
 ):
     url = (
         f"https://site.api.espn.com/apis/site/v2/"
@@ -154,6 +154,7 @@ def team_lookup(
     return{
         "search": team,
         "games" : team_search
+
 }
 
 @app.get("/boxscore")
@@ -175,7 +176,7 @@ def boxscore(
         game.get("teams", []),
         league
     )
-    print(json.dumps(game, indent=2))
+    #print(json.dumps(game, indent=2))
 
     filters = get_boxscore_filters(league)
     print(filters)

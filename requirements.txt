@@ -1,6 +1,7 @@
 Need for this:
 FastAPI, pydatetime, requests, json, pydantic (BaseModel)
 
-The API Key for SportsDB is : 123
+No API key is needed with ESPN API being used
 
 To run the program use command: py -m uvicorn FastAPI:app --reload
+
