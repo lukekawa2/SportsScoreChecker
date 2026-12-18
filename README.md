@@ -115,7 +115,17 @@ Passed
 
 6.Refinement
 Original Issue or Limitation: ESPN API would only return 3 games at a time when I would request scores.
-What I changed: 
+What I changed: I added a collection of leagues at the top of the file. This made it so if the league and sport were left blank that it would return all scores from the specified date. This also meant that when a league and sport was specified that all games from that day would appear.
+I checked the change by printing all the games to the log. I would then check these games in the log to a list that I had from google. I would normally use week 8 of the NFL season to check so I would go to the scores of week 8 page on NFL's website
+
+7. Limitations and external dependencies:
+Like mentioned the /teams route doesn't give the most recent score of a team unless that team has played the night before or on that day. Also found that if you use this feature while the game is being played then you will get the live score at the time of your search. Another limitation is the readability of the data that is returned for the /boxscore route. I was able to filter the data returned when it came to team stats but ESPN stores the player stats in so many different dictionaries that creating a filter for these would mean creating dictionaries inside of dictionaries to filter them. For example ESPN stores a players passing yards in a Statistics dictionary which then stores a passingStats dictionary and then inside passingStats you can find passingYards.
+Dependencies: ESPN API
+
+8. Sources and Assistance
+I used this link for the idea of using ESPN API and to see what endroutes that I would want to connect to: https://sportsapis.dev/espn-api
+I also used copilot for debugging, Copilot gave me the suggestion of printing out to the log to check things. 
+
 
 
 
